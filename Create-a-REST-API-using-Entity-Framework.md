@@ -77,7 +77,7 @@ Once the migration file has been created, apply it to the databse by running the
 
 <br>
 
-## Seed the database
+## Seed the database (Optional)
 In order to seed data to the database, coverride the `OnModelCreating` method and instruct the entity it should contain the provided data.
 ```C#
 protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -96,3 +96,5 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
     );
 }
 ```
+
+Then create another migration file, and apply the migration to the database.
