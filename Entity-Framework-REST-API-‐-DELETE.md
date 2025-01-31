@@ -16,9 +16,9 @@ public class AuthorDatabaseLogic
 
 Then create a function that will post the data to the database.
 ```C#
-public async Task<bool> DeleteAuthor(Guid id)
+public async Task<bool> DeleteAsync(Guid id)
 {
-    Author? author = await GetAuthorById(id);
+    Author? author = await GetByIdAsync(id);
 
     if (author != null) 
     {
@@ -57,7 +57,7 @@ public async Task<bool> DeleteAuthor(string id)
 {
     try
     {
-        return await _dbLogic.DeleteAuthor(Guid.Parse(id));
+        return await _dbLogic.DeleteAsync(Guid.Parse(id));
     }
     catch (Exception)
     {
