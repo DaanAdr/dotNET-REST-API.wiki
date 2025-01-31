@@ -16,7 +16,7 @@ public class AuthorDatabaseLogic
 
 Then create a function that will get the data from the database.
 ```C#
-public async Task<List<Author>> GetAuthors()
+public async Task<List<Author>> GetAllAsync()
 {
     return await _dbContext.Author.AsNoTracking().ToListAsync();
 }
@@ -47,7 +47,7 @@ public async Task<List<Author>> GetAuthors()
 {
     try
     {
-        return await _dbLogic.GetAuthors();
+        return await _dbLogic.GetAllAsync();
     }
     catch (Exception)
     {
