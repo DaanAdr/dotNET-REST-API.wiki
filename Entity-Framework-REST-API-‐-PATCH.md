@@ -16,7 +16,7 @@ public class AuthorDatabaseLogic
 
 Then create a function that will post the data to the database.
 ```C#
-public async Task<Author> SavePatchedAuthor(Author author)
+public async Task<Author> PatchAsync(Author author)
 {
     _dbContext.Author.Update(author);
     await _dbContext.SaveChangesAsync();
@@ -64,7 +64,7 @@ public async Task<Author> PatchAuthor(string id, AuthorPatchDTO authorPatch)
     try
     {
         //Find author at ID
-        Author? author = await _dbLogic.GetAuthorById(Guid.Parse(id));
+        Author? author = await _dbLogic.GetByIdAsync(Guid.Parse(id));
 
         //If no author found, return error
         if (author == null)
@@ -76,7 +76,7 @@ public async Task<Author> PatchAuthor(string id, AuthorPatchDTO authorPatch)
         ApplyPatchData(author, authorPatch);
 
         //Save patch data to database
-        return await _dbLogic.SavePatchedAuthor(author);
+        return await _dbLogic.PatchAsync(author);
     }
     catch (Exception)
     {
