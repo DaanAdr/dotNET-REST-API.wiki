@@ -16,10 +16,10 @@ public class AuthorDatabaseLogic
 
 Then create a function that will post the data to the database.
 ```C#
-public async Task<Author> PostAuthor(Author author)
+public async Task<Author> PostAsync(Author author)
 {
     //Check if author already exists
-    Author? foundAuthor = await GetAuthorByName(author);
+    Author? foundAuthor = await GetByNameAsync(author);
 
     //Return found author
     if (foundAuthor != null)
@@ -78,7 +78,7 @@ public async Task<Author> PostAuthor(AuthorPostDTO author)
     {
         Author newAuthor = ConvertPostDtoToEntity(author);
 
-        return await _dbLogic.PostAuthor(newAuthor);
+        return await _dbLogic.PostAsync(newAuthor);
     }
     catch (Exception)
     {
