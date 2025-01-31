@@ -72,7 +72,7 @@ public class AuthorLogic
 
 Then create a function that will execute the database function
 ```C#
-public async Task<Author> PostAuthor(AuthorPostDTO author)
+public async Task<Author> PostAsync(AuthorPostDTO author)
 {
     try
     {
@@ -112,11 +112,11 @@ Lastly we want to create a controller, that houses an endpoint for the query, or
 [Route("[controller]")]
 public class AuthorController : Controller
 {
-    private readonly AuthorLogic _authorLogic;
+    private readonly AuthorLogic _logic;
 
     public AuthorController(AuthorLogic authorLogic)
     {
-        _authorLogic = authorLogic;
+        _logic = authorLogic;
     }
 }
 ```
@@ -130,7 +130,7 @@ Then create a function that will serve as the endpoint for the `POST` request.
 [ProducesResponseType(typeof(Author), StatusCodes.Status201Created)]
 [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
 [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-public async Task<IActionResult> Post([FromBody]AuthorPostDTO author)
+public async Task<IActionResult> PostAsync([FromBody]AuthorPostDTO author)
 {
     // Automatic validation of the AuthorDTO based on data annotations
     if (!ModelState.IsValid)
@@ -141,7 +141,7 @@ public async Task<IActionResult> Post([FromBody]AuthorPostDTO author)
 
     try
     {
-        Author response = await _authorLogic.PostAuthor(author);
+        Author response = await _authorLogic.PostAsync(author);
 
         return Created(nameof(Post), response);
     }
