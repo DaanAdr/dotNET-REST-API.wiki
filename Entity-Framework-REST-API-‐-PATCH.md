@@ -59,7 +59,7 @@ public class AuthorLogic
 
 Then create a function that will execute the database function
 ```C#
-public async Task<Author> PatchAuthor(string id, AuthorPatchDTO authorPatch)
+public async Task<Author> PatchAsync(string id, AuthorPatchDTO authorPatch)
 {
     try
     {
@@ -119,11 +119,11 @@ Lastly we want to create a controller, that houses an endpoint for the query, or
 [Route("[controller]")]
 public class AuthorController : Controller
 {
-    private readonly AuthorLogic _authorLogic;
+    private readonly AuthorLogic _logic;
 
     public AuthorController(AuthorLogic authorLogic)
     {
-        _authorLogic = authorLogic;
+        _logic = authorLogic;
     }
 }
 ```
@@ -138,7 +138,7 @@ Then create a function that will serve as the endpoint for the `PATCH` request.
 [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
 [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
 [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-public async Task<IActionResult> Patch(string id, [FromBody] AuthorPatchDTO author)
+public async Task<IActionResult> PatchAsync(string id, [FromBody] AuthorPatchDTO author)
 {
     //Automatic validation of the AuthorDTO based on data annotations
     if (!ModelState.IsValid)
@@ -148,7 +148,7 @@ public async Task<IActionResult> Patch(string id, [FromBody] AuthorPatchDTO auth
 
     try
     {
-        Author response = await _authorLogic.PatchAuthor(id, author);
+        Author response = await _authorLogic.PatchAsync(id, author);
 
         return Ok(response);
     }
