@@ -53,7 +53,7 @@ public class AuthorLogic
 
 Then create a function that will execute the database function
 ```C#
-public async Task<bool> DeleteAuthor(string id)
+public async Task<bool> DeleteAsync(string id)
 {
     try
     {
@@ -78,11 +78,11 @@ Lastly we want to create a controller, that houses an endpoint for the query, or
 [Route("[controller]")]
 public class AuthorController : Controller
 {
-    private readonly AuthorLogic _authorLogic;
+    private readonly AuthorLogic _logic;
 
     public AuthorController(AuthorLogic authorLogic)
     {
-        _authorLogic = authorLogic;
+        _logic = authorLogic;
     }
 }
 ```
@@ -97,11 +97,11 @@ Then create a function that will serve as the endpoint for the `DELETE` request.
 [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
 [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
 [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-public async Task<IActionResult> Delete(string id)
+public async Task<IActionResult> DeleteAsync(string id)
 {
     try
     {
-        await _authorLogic.DeleteAuthor(id);
+        await _authorLogic.DeleteAsync(id);
 
         return Ok("Author deleted!");
     }
