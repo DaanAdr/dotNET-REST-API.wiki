@@ -43,7 +43,7 @@ public class AuthorLogic
 
 Then create a function that will execute the database function
 ```C#
-public async Task<List<Author>> GetAuthors()
+public async Task<List<Author>> GetAllAsync()
 {
     try
     {
@@ -68,11 +68,11 @@ Lastly we want to create a controller, that houses an endpoint for the query, or
 [Route("[controller]")]
 public class AuthorController : Controller
 {
-    private readonly AuthorLogic _authorLogic;
+    private readonly AuthorLogic _logic;
 
     public AuthorController(AuthorLogic authorLogic)
     {
-        _authorLogic = authorLogic;
+        _logic = authorLogic;
     }
 }
 ```
@@ -85,11 +85,11 @@ Then create a function that will serve as the endpoint for the `GET` request.
 [HttpGet]
 [ProducesResponseType(typeof(List<Author>), StatusCodes.Status200OK)]
 [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-public async Task<IActionResult> Get()
+public async Task<IActionResult> GetAllAsync()
 {
     try
     {
-        List<Author> authors = await _authorLogic.GetAuthors();
+        List<Author> authors = await _authorLogic.GetAllAsync();
         return Ok(authors);
     }
     catch (Exception)
