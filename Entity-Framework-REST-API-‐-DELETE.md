@@ -135,7 +135,7 @@ public async Task<IActionResult> DeleteAsync(string id)
 {
     try
     {
-        await _authorLogic.DeleteAsync(id);
+        await _logic.DeleteAsync(id);
 
         return Ok("Author deleted!");
     }
