@@ -63,7 +63,7 @@ public interface IAuthorLogic
 
 <br>
 
-Next create a logic class, or use the one that already exists. This class will execute the database function, and morph the data should this be required. Similar to the databaselogic class, the constructor for this class should instantiate the databaselogic class as a global variable. This should look as follows:
+Next create a logic class, or use the one that already exists. This class will execute the database function, and morph the data should this be required. Similar to the databaselogic interface, the constructor for this class should instantiate the databaselogic class as a global variable. This should look as follows:
 ```C#
 public class AuthorLogic : IAuthorLogic
 {
@@ -106,7 +106,7 @@ builder.Services.AddScoped<IAuthorLogic, AuthorLogic>();
 <br>
 
 # Controller
-Lastly we want to create a controller, that houses an endpoint for the query, or use an existing one. In this controller we once again have a constructor that instantiates a global variable. This time it instantiates the logic class. This should looke something like this:
+Lastly we want to create a controller, that houses an endpoint for the query, or use an existing one. In this controller we once again have a constructor that instantiates a global variable. This time it instantiates the logic interface. This should look something like this:
 ```C#
 [ApiController]
 [Route("[controller]")]
