@@ -1,5 +1,15 @@
 # Database logic
-First create a new class that will hold your databaselogic, or use the one that already exists. Then have the constructor instantiate the global variable for the dbContext class you created during setup. This should look something like this:
+First create an interface for the databaseLogic class, or use one that already exists. This will allow us to create multiple implementations of the databaseLogic. Multiple versions, or once using different ORM for example. It furthermore make it easier to Unit Test.
+```C#
+public interface IAuthorDatabaseLogic
+{
+    Task<Author> PatchAsync(Author author);
+}
+```
+
+<br>
+
+Then create a new class that will hold your databaselogic, or use the one that already exists. Then have the constructor instantiate the global variable for the dbContext class you created during setup. This should look something like this:
 ```C#
 public class AuthorDatabaseLogic
 {
@@ -26,7 +36,14 @@ public async Task<Author> PatchAsync(Author author)
 
 <br>
 
-# DTO
+Lastly, make the DatabaseLogic class available for Dependency Injection in `Program.cs`.
+```C#
+builder.Services.AddScoped<IAuthorDatabaseLogic, AuthorDatabaseLogic>();
+```
+
+<br>
+
+## DTO
 Because the DTO for the `POST` made all properties required, something that isn't necessary for a `PATCH` request, we need to create a new DTO. In this DTO, the properties should be nullable. This way, the user only has to provide the data that needs to be updated.
 ```C#
 public class AuthorPatchDTO
@@ -41,14 +58,24 @@ public class AuthorPatchDTO
 
 <br>
 
-# Business logic
-Next create a logic class, or use the one that already exists. This class will execute the database function, and morph the data should this be required. Similar to the databaselogic class, the constructor for this class should instantiate the databaselogic class as a global variable. This should look as follows:
+## Business logic
+Next create an interface for the logic class, or use one that already exists.
 ```C#
-public class AuthorLogic
+public interface IAuthorLogic
 {
-    private readonly AuthorDatabaseLogic _dbLogic;
+    Task<Author> PatchAsync(string id, AuthorPatchDTO author);
+}
+```
 
-    public AuthorLogic(AuthorDatabaseLogic databaseLogic)
+<br>
+
+Then create a logic class, or use the one that already exists. This class will execute the database function, and morph the data should this be required. Similar to the databaselogic class, the constructor for this class should instantiate the databaselogic interface as a global variable. This should look as follows:
+```C#
+public class AuthorLogic: IAuthorLogic
+{
+    private readonly IAuthorDatabaseLogic _dbLogic;
+
+    public AuthorLogic(IAuthorDatabaseLogic databaseLogic)
     {
         _dbLogic = databaseLogic;
     }
@@ -112,16 +139,23 @@ Furthermore, we'll have to search for the existing record ourselves. This is so 
 
 <br>
 
-# Controller
-Lastly we want to create a controller, that houses an endpoint for the query, or use an existing one. In this controller we once again have a constructor that instantiates a global variable. This time it instantiates the logic class. This should looke something like this:
+Lastly, make the Logic class available for Dependency Injection in `Program.cs`.
+```C#
+builder.Services.AddScoped<IAuthorLogic, AuthorLogic>();
+```
+
+<br>
+
+## Controller
+Lastly we want to create a controller, that houses an endpoint for the query, or use an existing one. In this controller we once again have a constructor that instantiates a global variable. This time it instantiates the logic interface. This should look something like this:
 ```C#
 [ApiController]
 [Route("[controller]")]
 public class AuthorController : Controller
 {
-    private readonly AuthorLogic _logic;
+    private readonly IAuthorLogic _logic;
 
-    public AuthorController(AuthorLogic authorLogic)
+    public AuthorController(IAuthorLogic authorLogic)
     {
         _logic = authorLogic;
     }
