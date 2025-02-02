@@ -1,7 +1,17 @@
 # Database logic
-First create a new class that will hold your databaselogic, or use the one that already exists. Then have the constructor instantiate the global variable for the dbContext class you created during setup. This should look something like this:
+First create an interface for the databaseLogic class, or use one that already exists. This will allow us to create multiple implementations of the databaseLogic. Multiple versions, or once using different ORM for example. It furthermore make it easier to Unit Test.
 ```C#
-public class AuthorDatabaseLogic
+public interface IAuthorDatabaseLogic
+{
+    Task<bool> DeleteAsync(Guid id);
+}
+```
+
+<br>
+
+Then create a new class that will hold your databaselogic, or use the one that already exists. Then have the constructor instantiate the global variable for the dbContext class you created during setup. This should look something like this:
+```C#
+public class AuthorDatabaseLogic : IAuthorDatabaseLogic
 {
     private readonly AppDbContext _dbContext;
 
@@ -14,7 +24,7 @@ public class AuthorDatabaseLogic
 
 <br>
 
-Then create a function that will post the data to the database.
+Then create a function that will delete the data from the database.
 ```C#
 public async Task<bool> DeleteAsync(Guid id)
 {
@@ -31,18 +41,33 @@ public async Task<bool> DeleteAsync(Guid id)
     throw new KeyNotFoundException($"Author with ID {id} not found.");
 }
 ```
-Notice that this function gets the full object, as the delete function that that instead of only the ID.
+Notice that this function gets the full object, as the delete function requires that, instead of only the ID.
+
+Lastly, make the DatabaseLogic class available for Dependency Injection in `Program.cs`.
+```C#
+builder.Services.AddScoped<IAuthorDatabaseLogic, AuthorDatabaseLogic>();
+```
 
 <br>
 
 # Business logic
+Next create an interface for the logic class, or use one that already exists.
+```C#
+public interface IAuthorLogic
+{
+    Task<bool> DeleteAsync(string id);
+}
+```
+
+<br>
+
 Next create a logic class, or use the one that already exists. This class will execute the database function, and morph the data should this be required. Similar to the databaselogic class, the constructor for this class should instantiate the databaselogic class as a global variable. This should look as follows:
 ```C#
-public class AuthorLogic
+public class AuthorLogic : IAuthorLogic
 {
-    private readonly AuthorDatabaseLogic _dbLogic;
+    private readonly IAuthorDatabaseLogic _dbLogic;
 
-    public AuthorLogic(AuthorDatabaseLogic databaseLogic)
+    public AuthorLogic(IAuthorDatabaseLogic databaseLogic)
     {
         _dbLogic = databaseLogic;
     }
@@ -69,6 +94,11 @@ public async Task<bool> DeleteAsync(string id)
 ```
 This calling function should contain a try-catch block. We want to capture exceptions here, as it allows us to log them. We don't want to do that in the controller, we want to seperate those responsibilities.
 
+Lastly, make the Logic class available for Dependency Injection in `Program.cs`.
+```C#
+builder.Services.AddScoped<IAuthorLogic, AuthorLogic>();
+```
+
 <br>
 
 # Controller
@@ -78,9 +108,9 @@ Lastly we want to create a controller, that houses an endpoint for the query, or
 [Route("[controller]")]
 public class AuthorController : Controller
 {
-    private readonly AuthorLogic _logic;
+    private readonly IAuthorLogic _logic;
 
-    public AuthorController(AuthorLogic authorLogic)
+    public AuthorController(IAuthorLogic authorLogic)
     {
         _logic = authorLogic;
     }
@@ -90,7 +120,7 @@ Furthermore, the controller is decorated with some DataAnnotations, to indicate 
 
 <br>
 
-Then create a function that will serve as the endpoint for the `DELETE` request.
+Then create a function that will serve as the endpoint for the DELETE request.
 ```C#
 [HttpDelete("{id}")]
 [ProducesResponseType(typeof(Author), StatusCodes.Status200OK)]
@@ -115,4 +145,4 @@ public async Task<IActionResult> DeleteAsync(string id)
     }
 }
 ```
-This function gets the DataAnnotations to indicate this is a `DELETE` request. As well as annotations for the statuscodes it could return. This is for the Swagger documentation.
+This function gets the DataAnnotations to indicate this is a DELETE request. As well as annotations for the statuscodes it could return. This is for the Swagger documentation.
