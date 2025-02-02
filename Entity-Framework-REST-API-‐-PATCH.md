@@ -43,7 +43,7 @@ builder.Services.AddScoped<IAuthorDatabaseLogic, AuthorDatabaseLogic>();
 
 <br>
 
-## DTO
+# DTO
 Because the DTO for the `POST` made all properties required, something that isn't necessary for a `PATCH` request, we need to create a new DTO. In this DTO, the properties should be nullable. This way, the user only has to provide the data that needs to be updated.
 ```C#
 public class AuthorPatchDTO
@@ -58,7 +58,7 @@ public class AuthorPatchDTO
 
 <br>
 
-## Business logic
+# Business logic
 Next create an interface for the logic class, or use one that already exists.
 ```C#
 public interface IAuthorLogic
@@ -146,7 +146,7 @@ builder.Services.AddScoped<IAuthorLogic, AuthorLogic>();
 
 <br>
 
-## Controller
+# Controller
 Lastly we want to create a controller, that houses an endpoint for the query, or use an existing one. In this controller we once again have a constructor that instantiates a global variable. This time it instantiates the logic interface. This should look something like this:
 ```C#
 [ApiController]
