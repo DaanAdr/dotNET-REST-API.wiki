@@ -3,7 +3,7 @@ First create an interface for the databaseLogic class, or use one that already e
 ```C#
 public interface IAuthorDatabaseLogic
 {
-    Task<bool> GetAllAsync(Guid id);
+    Task<List<Author>> GetAllAsync();
 }
 ```
 
@@ -47,7 +47,7 @@ Next create an interface for the logic class, or use one that already exists.
 ```C#
 public interface IAuthorLogic
 {
-    Task<bool> GetAllAsync();
+    Task<List<Author>> GetAllAsync();
 }
 ```
 
