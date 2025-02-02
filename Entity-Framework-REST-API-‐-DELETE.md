@@ -43,6 +43,8 @@ public async Task<bool> DeleteAsync(Guid id)
 ```
 Notice that this function gets the full object, as the delete function requires that, instead of only the ID.
 
+<br>
+
 Lastly, make the DatabaseLogic class available for Dependency Injection in `Program.cs`.
 ```C#
 builder.Services.AddScoped<IAuthorDatabaseLogic, AuthorDatabaseLogic>();
@@ -93,6 +95,8 @@ public async Task<bool> DeleteAsync(string id)
 }
 ```
 This calling function should contain a try-catch block. We want to capture exceptions here, as it allows us to log them. We don't want to do that in the controller, we want to seperate those responsibilities.
+
+<br>
 
 Lastly, make the Logic class available for Dependency Injection in `Program.cs`.
 ```C#
