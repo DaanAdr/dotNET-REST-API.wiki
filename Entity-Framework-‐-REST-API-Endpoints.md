@@ -490,3 +490,8 @@ public class AuthorController : Controller
     }
 }
 ```
+<br>
+
+## Input validation
+Because of the DataAnnotations used in the DTO's, the input is checked automatically. But we can do better than that. See: [Entity Framework - Validation Filter](https://github.com/DaanAdr/dotNET-Book-App-API/wiki/Entity-Framework-%E2%80%90-Validation-Filter).
+
