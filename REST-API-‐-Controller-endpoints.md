@@ -1,3 +1,12 @@
+# Table of Contents
+- [Setup database](#set-up-initial-database-connection)
+- [Entities (Models)](#creating-entities-models)
+- [Migration](#create-migration-file-and-apply-it-to-the-database)
+- [Request and Response models](#request-and-response-models)
+- [Controller](#controller)
+
+<br>
+
 # Set up initial database connection
 First there are three NuGet packages that need to be installed. This can be done via `Tools` > `NuGet Package Manager` > `Manage NuGet Packages For Solution...`. The package that need to be installed are:
 - Microsoft.EntityFrameworkCore
@@ -138,7 +147,6 @@ public class AuthorController : Controller
         {
             List<Author> authors = await _dbContext.Author.AsNoTracking().ToListAsync();
 
-            // Convert EF Model to DTO
             List<AuthorGetDTO> dtos = authors.Select(a => new AuthorGetDTO
             {
                 Id = a.Id,
@@ -163,7 +171,6 @@ public class AuthorController : Controller
     {
         try
         {
-            // Create EF Model based on DTO data
             Author authorEntity = new Author
             {
                 Firstname = author.Firstname,
@@ -173,7 +180,13 @@ public class AuthorController : Controller
             _dbContext.Author.Add(authorEntity);
             await _dbContext.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(PostAsync), new { id = authorEntity.Id }, authorEntity);
+            //return Created(nameof(PostAsync), response);
+            return CreatedAtAction(nameof(PostAsync), new AuthorGetDTO
+            {
+                Id = authorEntity.Id,
+                Firstname = authorEntity.Firstname,
+                Surname = authorEntity.Surname
+            });
         }
         catch (Exception)
         {
@@ -205,7 +218,7 @@ public class AuthorController : Controller
             _dbContext.Update(authorToPatch!);
             await _dbContext.SaveChangesAsync();
 
-            return Ok(authorToPatch);
+            return Ok(true);
         }
         catch (Exception)
         {
@@ -234,7 +247,7 @@ public class AuthorController : Controller
             _dbContext.Author.Remove(author);
             await _dbContext.SaveChangesAsync(); // Ensure changes are saved
 
-            return Ok("Author deleted!");
+            return Ok(true);
         }
         catch (Exception)
         {
@@ -243,5 +256,3 @@ public class AuthorController : Controller
     }
 }
 ```
-
-<br>
